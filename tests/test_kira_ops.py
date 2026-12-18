@@ -18,8 +18,9 @@ import types
 from pathlib import Path
 
 FILE = Path(__file__).resolve()
-ROOT = FILE.parents[4]          # KiraAI root
-PLUGIN_DIR = FILE.parents[1]    # data/plugins/kira_ops
+from _bootstrap import framework_root as _framework_root, ensure_plugin_alias as _ensure_plugin_alias
+ROOT = _framework_root()
+PLUGIN_DIR = _ensure_plugin_alias(FILE.parents[1])    # data/plugins/kira_ops
 
 FAILED = []
 PASSED = []
@@ -38,10 +39,7 @@ def check(name, fn):
 def bootstrap():
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
-    if "plugins" not in sys.modules:
-        pkg = types.ModuleType("plugins")
-        pkg.__path__ = [str(ROOT / "data" / "plugins")]
-        sys.modules["plugins"] = pkg
+    _ensure_plugin_alias(PLUGIN_DIR)
     return importlib.import_module("plugins.kira_ops.main")
 
 

@@ -37,15 +37,12 @@ def _ctx_extra() -> dict:
 from types import SimpleNamespace
 
 FILE = Path(__file__).resolve()
-ROOT = FILE.parents[4]
-PLUGIN_DIR = FILE.parents[1]
+from _bootstrap import framework_root as _framework_root, ensure_plugin_alias as _ensure_plugin_alias
+ROOT = _framework_root()
+PLUGIN_DIR = _ensure_plugin_alias(FILE.parents[1])
 
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-if "plugins" not in sys.modules:
-    pkg = types.ModuleType("plugins")
-    pkg.__path__ = [str(ROOT / "data" / "plugins")]
-    sys.modules["plugins"] = pkg
 
 from core.adapter.adapter_info import AdapterInfo  # noqa: E402
 from core.agent.func_tool_manager import FuncToolManager  # noqa: E402
